@@ -1,0 +1,264 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Visão Geral Executiva — Observatório de Sinistros PRF 2026{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Cabeçalho da Página com Identidade Visual Paraíba (Preto e Vermelho) -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E] bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
+                    Visão Geral Executiva
+                </span>
+                <span class="text-[11px] text-zinc-300">•</span>
+                <span class="text-[11px] font-medium text-zinc-500">
+                    {{ uf_label }}{% if municipio_selecionado %} • {{ municipio_label }}{% endif %}{% if br_selecionada %} • {{ br_label }}{% endif %}
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                Painel Consolidado de Sinistros
+            </h1>
+            <p class="text-sm text-zinc-500 mt-1">
+                Panorama consolidado em tempo real dos sinistros rodoviários federais, vítimas e trechos críticos em 2026.
+            </p>
+        </div>
+
+        {% if tem_filtro_ativo %}
+        <div class="flex items-center gap-2">
+            <span class="text-xs text-zinc-500">Filtro ativo:</span>
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 bg-zinc-100 border border-zinc-200 text-[#111111] text-xs font-semibold rounded-full shadow-sm">
+                {{ uf_label }} {% if municipio_selecionado %}• {{ municipio_label }}{% endif %} {% if classificacao_selecionada %}• {{ classificacao_selecionada }}{% endif %} {% if br_selecionada %}• {{ br_label }}{% endif %}
+            </span>
+            <a href="{{ url_limpar_tudo }}" class="text-xs font-semibold text-[#C8102E] hover:text-[#991B1B] underline transition">
+                Limpar
+            </a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- 4 KPIS PRINCIPAIS EM PRETO E VERMELHO SOBRE FUNDO BRANCO          -->
+    <!-- ================================================================= -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+
+        <!-- Card 1: Sinistros (Preto PB) -->
+        <div class="liquid-card p-6 flex flex-col justify-between border-t-4 border-t-[#111111]">
+            <div class="flex items-center justify-between text-zinc-500 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span>Total de Sinistros</span>
+                <div class="w-8 h-8 rounded-xl bg-[#111111] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                    🚘
+                </div>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#111111] tabular-nums tracking-tight">
+                {{ kpi_sinistros }}
+            </div>
+            <div class="mt-4 text-xs text-zinc-500 flex items-center justify-between pt-3 border-t border-zinc-100">
+                <span>Registros processados</span>
+                <span class="inline-flex items-center gap-1 text-[#111111] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#111111]"></span>
+                    100% auditados
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 2: Óbitos (Vermelho PB) -->
+        <div class="liquid-card p-6 flex flex-col justify-between border-t-4 border-t-[#C8102E]">
+            <div class="flex items-center justify-between text-zinc-500 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span>Total de Óbitos</span>
+                <div class="w-8 h-8 rounded-xl bg-[#C8102E] text-white flex items-center justify-center font-bold text-sm shadow-sm">
+                    ⚠️
+                </div>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#C8102E] tabular-nums tracking-tight">
+                {{ kpi_obitos }}
+            </div>
+            <div class="mt-4 text-xs text-zinc-500 flex items-center justify-between pt-3 border-t border-zinc-100">
+                <span>Vítimas fatais</span>
+                <span class="inline-flex items-center gap-1 text-[#C8102E] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#C8102E]"></span>
+                    Prioridade Zero
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 3: Feridos Graves (Preto/Grafite PB) -->
+        <div class="liquid-card p-6 flex flex-col justify-between border-t-4 border-t-[#27272A]">
+            <div class="flex items-center justify-between text-zinc-500 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span>Feridos Graves</span>
+                <div class="w-8 h-8 rounded-xl bg-zinc-100 border border-zinc-300 text-[#111111] flex items-center justify-center font-bold text-sm shadow-sm">
+                    🩹
+                </div>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#111111] tabular-nums tracking-tight">
+                {{ kpi_feridos_graves }}
+            </div>
+            <div class="mt-4 text-xs text-zinc-500 flex items-center justify-between pt-3 border-t border-zinc-100">
+                <span>Lesões de alta gravidade</span>
+                <span class="inline-flex items-center gap-1 text-zinc-800 font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-zinc-800"></span>
+                    Atendimento urgente
+                </span>
+            </div>
+        </div>
+
+        <!-- Card 4: Taxa de Letalidade (Rubro Escuro PB) -->
+        <div class="liquid-card p-6 flex flex-col justify-between border-t-4 border-t-[#991B1B]">
+            <div class="flex items-center justify-between text-zinc-500 text-[11px] font-bold uppercase tracking-wider mb-3">
+                <span>Índice de Letalidade</span>
+                <div class="w-8 h-8 rounded-xl bg-red-50 border border-red-200 text-[#C8102E] flex items-center justify-center font-bold text-sm shadow-sm">
+                    📈
+                </div>
+            </div>
+            <div class="text-3xl sm:text-4xl font-extrabold text-[#C8102E] tabular-nums tracking-tight">
+                {{ kpi_letalidade }}
+            </div>
+            <div class="mt-4 text-xs text-zinc-500 flex items-center justify-between pt-3 border-t border-zinc-100">
+                <span>Óbitos por 100 sinistros</span>
+                <span class="font-semibold {% if taxa_letalidade_num > 8 %}text-[#C8102E]{% else %}text-[#111111]{% endif %}">
+                    {% if taxa_letalidade_num > 8 %}Severidade Alta{% else %}Severidade Padrão{% endif %}
+                </span>
+            </div>
+        </div>
+
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- MAPA GEOESPACIAL DO BRASIL EM SUPERFÍCIE BRANCA                   -->
+    <!-- ================================================================= -->
+    <section class="liquid-card p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-zinc-100 gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#111111] tracking-tight">Distribuição Geográfica no Território Nacional</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Mapa coroplético interativo: a tonalidade reflete a densidade das ocorrências nos 27 estados da federação.</p>
+            </div>
+            <div class="flex items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[#111111] text-white font-semibold shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-[#C8102E]"></span>
+                    Malha Coroplética Oficial IBGE
+                </span>
+            </div>
+        </div>
+
+        <div class="w-full min-h-[500px] flex items-center justify-center overflow-hidden">
+            {{ grafico_mapa|safe }}
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- RESUMO DAS TOP 5 RODOVIAS CRÍTICAS + BOTÃO EXPLORATÓRIO            -->
+    <!-- ================================================================= -->
+    <section class="liquid-card p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-zinc-100 gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#111111] tracking-tight">Top 5 Rodovias com Maior Concentração de Sinistros</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Trechos prioritários que concentram os maiores volumes operacionais e pontos de atenção.</p>
+            </div>
+            <a href="{% url 'dashboard:rodovias' %}{{ query_string }}" 
+               class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#111111] hover:bg-[#C8102E] text-white text-xs font-semibold shadow-sm transition">
+                <span>Ver ranking completo das rodovias</span>
+                <span class="text-sm font-bold">→</span>
+            </a>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="liquid-table">
+                <thead>
+                    <tr>
+                        <th>Rodovia</th>
+                        <th>Município Mais Crítico</th>
+                        <th>Sinistros</th>
+                        <th>Óbitos</th>
+                        <th>Feridos Graves</th>
+                        <th>Índice de Letalidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in top5_rodovias %}
+                    <tr>
+                        <td>
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-zinc-100 text-[#111111] font-bold text-xs border border-zinc-300">
+                                {{ row.br_formatada }}
+                            </span>
+                        </td>
+                        <td>
+                            <div class="font-semibold text-[#111111] text-sm">{{ row.municipio }}</div>
+                            <div class="text-[11px] text-zinc-500">{{ row.sinistros_mun }} ocorrências no município</div>
+                        </td>
+                        <td class="font-bold tabular-nums text-[#111111] text-sm">{{ row.sinistros }}</td>
+                        <td class="font-bold tabular-nums text-[#C8102E] text-sm">{{ row.mortos }}</td>
+                        <td class="tabular-nums text-zinc-700 font-medium text-sm">{{ row.feridos_graves }}</td>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <span class="font-bold tabular-nums text-xs {% if row.letalidade_num > 8 %}text-[#C8102E]{% else %}text-[#111111]{% endif %}">
+                                    {{ row.letalidade }}
+                                </span>
+                                <div class="w-20 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+                                    <div class="h-full rounded-full {% if row.letalidade_num > 8 %}bg-[#C8102E]{% else %}bg-[#111111]{% endif %}" 
+                                         style="width: {{ row.letalidade_num|default:5 }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="6" class="text-center py-10 text-sm text-zinc-400">
+                            Nenhum registro encontrado para este recorte de filtros.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- ================================================================= -->
+    <!-- ATALHOS ANALÍTICOS EM CARDS PRETO E VERMELHO                      -->
+    <!-- ================================================================= -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+        <!-- Card de Atalho: Causas e Fator Humano -->
+        <a href="{% url 'dashboard:causas' %}{{ query_string }}" 
+           class="liquid-card p-6 flex flex-col justify-between group border-l-4 border-l-[#111111]">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#111111] bg-zinc-100 border border-zinc-200 px-2 py-0.5 rounded-full">
+                    Módulo Analítico 02
+                </span>
+                <h3 class="text-lg font-bold text-[#111111] group-hover:text-[#C8102E] transition mt-2">
+                    Fator Humano e Dinâmica dos Sinistros
+                </h3>
+                <p class="text-xs text-zinc-500 mt-2 leading-relaxed">
+                    Diagnóstico dos principais fatores determinantes (reação tardia, contramão, sono) e cinemática das colisões.
+                </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs font-semibold text-[#111111] group-hover:text-[#C8102E] transition">
+                <span>Explorar Causas e Tipos</span>
+                <span class="group-hover:translate-x-1.5 transition-transform text-base">→</span>
+            </div>
+        </a>
+
+        <!-- Card de Atalho: Inteligência Temporal -->
+        <a href="{% url 'dashboard:temporal' %}{{ query_string }}" 
+           class="liquid-card p-6 flex flex-col justify-between group border-l-4 border-l-[#C8102E]">
+            <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-[#C8102E] bg-red-50 border border-red-200 px-2 py-0.5 rounded-full">
+                    Módulo Analítico 03
+                </span>
+                <h3 class="text-lg font-bold text-[#111111] group-hover:text-[#C8102E] transition mt-2">
+                    Inteligência Temporal e Condições Climáticas
+                </h3>
+                <p class="text-xs text-zinc-500 mt-2 leading-relaxed">
+                    Sazonalidade mensal, concentração em fins de semana, o paradoxo da letalidade noturna e a influência do clima.
+                </p>
+            </div>
+            <div class="mt-4 pt-3 border-t border-zinc-100 flex items-center justify-between text-xs font-semibold text-[#C8102E]">
+                <span>Explorar Padrões Temporais</span>
+                <span class="group-hover:translate-x-1.5 transition-transform text-base">→</span>
+            </div>
+        </a>
+
+    </section>
+
+</div>
+{% endblock %}

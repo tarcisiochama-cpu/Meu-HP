@@ -1,0 +1,91 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Inteligência Temporal e Clima — PRF 2026{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Cabeçalho da Página com Identidade Visual Paraíba -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5">
+                <a href="{% url 'dashboard:index' %}{{ query_string }}" class="text-[11px] font-medium text-zinc-500 hover:text-[#C8102E] transition">
+                    ← Visão Geral
+                </a>
+                <span class="text-[11px] text-zinc-300">•</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E] bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
+                    Módulo Temporal & Clima
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                Inteligência Temporal e Condições Climáticas
+            </h1>
+            <p class="text-sm text-zinc-500 mt-1">
+                Análise de sazonalidade, ciclos semanais, severidade no período noturno e impacto meteorológico nos sinistros.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <span class="px-3.5 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-[#111111] font-semibold shadow-sm">
+                {{ uf_label }}{% if municipio_selecionado %} • {{ municipio_label }}{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Seção 1: Evolução Mensal em Linhas Suaves com Área -->
+    <section class="liquid-card p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-zinc-100 gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#111111] tracking-tight">Evolução Mensal de Sinistros e Fatalidades em 2026</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Acompanhamento contínuo da trajetória de ocorrências (área preta) e fatalidades (linha vermelha).</p>
+            </div>
+            <span class="text-xs font-semibold px-3 py-1 bg-zinc-100 border border-zinc-200 rounded-full text-[#111111]">
+                Janeiro a Setembro de 2026
+            </span>
+        </div>
+
+        <div class="w-full min-h-[400px] flex items-center justify-center overflow-hidden">
+            {{ grafico_mensal|safe }}
+        </div>
+    </section>
+
+    <!-- Seção 2: Grid 3 Colunas: Ciclos Semanais, Fase do Dia e Clima -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Gráfico 1: Dia da Semana -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#111111]">Padrão por Dia da Semana</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Comparativo de fluxo e severidade entre dias úteis e finais de semana.</p>
+            </div>
+            <div class="w-full min-h-[360px] flex items-center justify-center overflow-hidden">
+                {{ grafico_dias|safe }}
+            </div>
+        </div>
+
+        <!-- Gráfico 2: Fase do Dia (Paradoxo Noturno) -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#111111]">Severidade por Fase do Dia</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">A noite concentra índice de letalidade quase duas vezes superior ao pleno dia.</p>
+            </div>
+            <div class="w-full min-h-[360px] flex items-center justify-center overflow-hidden">
+                {{ grafico_fase_dia|safe }}
+            </div>
+        </div>
+
+        <!-- Gráfico 3: Condição Meteorológica (Donut Moderno) -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#111111]">Condições Meteorológicas</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Incidência dos sinistros sob chuva, céu claro, nublado ou neblina.</p>
+            </div>
+            <div class="w-full min-h-[360px] flex items-center justify-center overflow-hidden">
+                {{ grafico_clima|safe }}
+            </div>
+        </div>
+
+    </section>
+
+</div>
+{% endblock %}

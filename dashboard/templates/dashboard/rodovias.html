@@ -1,0 +1,140 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Análise de Rodovias e Trechos Críticos — PRF 2026{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Cabeçalho da Página com Identidade Visual Paraíba -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5">
+                <a href="{% url 'dashboard:index' %}{{ query_string }}" class="text-[11px] font-medium text-zinc-500 hover:text-[#C8102E] transition">
+                    ← Visão Geral
+                </a>
+                <span class="text-[11px] text-zinc-300">•</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#C8102E] bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-full">
+                    Módulo Rodovias
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                Análise de Rodovias e Trechos Críticos
+            </h1>
+            <p class="text-sm text-zinc-500 mt-1">
+                Classificação detalhada das rodovias federais por sinistralidade, mortalidade e tipologia viária.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <span class="px-3.5 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-[#111111] font-semibold shadow-sm">
+                {{ tabela_rodovias|length }} Rodovias no Recorte
+            </span>
+        </div>
+    </div>
+
+    <!-- Gráficos de Infraestrutura e Orientação da Via (2 Colunas) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Card 1: Tipo de Pista -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-4 mb-4 border-b border-zinc-100 gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-[#111111] tracking-tight">Severidade por Tipo de Pista</h2>
+                    <p class="text-xs text-zinc-500 mt-0.5">Comparativo de sinistros (preto) e fatalidades (vermelho) por tipologia da via.</p>
+                </div>
+                <span class="text-[11px] font-semibold text-[#111111] bg-zinc-100 px-2.5 py-1 rounded-full border border-zinc-200 shrink-0">
+                    Infraestrutura
+                </span>
+            </div>
+            <div class="w-full min-h-[380px] flex items-center justify-center overflow-hidden">
+                {{ grafico_pista|safe }}
+            </div>
+        </div>
+
+        <!-- Card 2: Sentido da Via (Crescente vs. Decrescente) -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between pb-4 mb-4 border-b border-zinc-100 gap-2">
+                <div>
+                    <h2 class="text-base font-bold text-[#111111] tracking-tight">Distribuição por Sentido da Via</h2>
+                    <p class="text-xs text-zinc-500 mt-0.5">Proporção e letalidade entre fluxo crescente (km asc.) e decrescente (km desc.).</p>
+                </div>
+                <span class="text-[11px] font-semibold text-[#C8102E] bg-red-50 px-2.5 py-1 rounded-full border border-red-200 shrink-0">
+                    Orientação do Fluxo
+                </span>
+            </div>
+            <div class="w-full min-h-[380px] flex items-center justify-center overflow-hidden">
+                {{ grafico_sentido|safe }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Tabela Completa de Ranking das Rodovias -->
+    <section class="liquid-card p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-zinc-100 gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#111111] tracking-tight">Ranking Completo de Rodovias Federais</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Ordenado pelo volume total de sinistros. Clique na rodovia para aplicar o filtro dinâmico exclusivo.</p>
+            </div>
+            <div class="text-xs text-[#111111] font-semibold bg-zinc-100 px-3 py-1 rounded-full border border-zinc-200">
+                {{ uf_label }}{% if municipio_selecionado %} • {{ municipio_label }}{% endif %}
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="liquid-table">
+                <thead>
+                    <tr>
+                        <th class="w-12">#</th>
+                        <th>Rodovia</th>
+                        <th>Município Mais Crítico</th>
+                        <th>Sinistros</th>
+                        <th>Óbitos</th>
+                        <th>Feridos Graves</th>
+                        <th>Índice de Letalidade</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in tabela_rodovias %}
+                    <tr>
+                        <td class="text-xs text-zinc-400 font-bold tabular-nums">{{ row.posicao }}</td>
+                        <td>
+                            <a href="?uf={{ uf_selecionada }}&classificacao={{ classificacao_selecionada }}&br={{ row.br_codigo }}"
+                               class="inline-flex items-center px-2.5 py-1 rounded-lg bg-zinc-100 hover:bg-[#C8102E] text-[#111111] hover:text-white font-bold text-xs border border-zinc-300 hover:border-[#C8102E] transition"
+                               title="Filtrar por esta BR">
+                                {{ row.br_formatada }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="font-semibold text-[#111111] text-sm">{{ row.municipio }}</div>
+                            <div class="text-[11px] text-zinc-500">{{ row.sinistros_mun }} sinistros no município</div>
+                        </td>
+                        <td class="font-bold tabular-nums text-[#111111] text-sm">{{ row.sinistros }}</td>
+                        <td class="font-bold tabular-nums text-[#C8102E] text-sm">{{ row.mortos }}</td>
+                        <td class="tabular-nums text-zinc-700 font-medium text-sm">{{ row.feridos_graves }}</td>
+                        <td>
+                            <div class="flex items-center gap-3">
+                                <span class="font-bold tabular-nums text-xs {% if row.letalidade_num > 8 %}text-[#C8102E]{% else %}text-[#111111]{% endif %} min-w-[42px]">
+                                    {{ row.letalidade }}
+                                </span>
+                                <div class="w-24 h-1.5 rounded-full bg-zinc-200 overflow-hidden">
+                                    <div class="h-full rounded-full {% if row.letalidade_num > 10 %}bg-[#C8102E]{% elif row.letalidade_num > 7 %}bg-[#991B1B]{% else %}bg-[#111111]{% endif %}" 
+                                         style="width: {{ row.letalidade_width }}%;"></div>
+                                </div>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-12 text-sm text-zinc-400">
+                            Nenhuma rodovia encontrada para a combinação de filtros selecionada.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

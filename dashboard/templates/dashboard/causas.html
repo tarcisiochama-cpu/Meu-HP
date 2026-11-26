@@ -1,0 +1,117 @@
+{% extends 'dashboard/base.html' %}
+
+{% block title %}Fator Humano e Dinâmica dos Sinistros — PRF 2026{% endblock %}
+
+{% block content %}
+<div class="space-y-8">
+
+    <!-- Cabeçalho da Página com Identidade Visual Paraíba -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-4 border-b border-zinc-200">
+        <div>
+            <div class="flex items-center gap-2 mb-1.5">
+                <a href="{% url 'dashboard:index' %}{{ query_string }}" class="text-[11px] font-medium text-zinc-500 hover:text-[#C8102E] transition">
+                    ← Visão Geral
+                </a>
+                <span class="text-[11px] text-zinc-300">•</span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#111111] bg-zinc-100 border border-zinc-300 px-2.5 py-0.5 rounded-full">
+                    Módulo Fator Humano
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-[#111111] tracking-tight">
+                Fator Humano e Dinâmica dos Sinistros
+            </h1>
+            <p class="text-sm text-zinc-500 mt-1">
+                Diagnóstico comportamental e cinemático: causas determinantes, desatenção, velocidade e tipologia de colisões.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2 text-xs">
+            <span class="px-3.5 py-1.5 rounded-full bg-zinc-100 border border-zinc-200 text-[#111111] font-semibold shadow-sm">
+                {{ uf_label }}{% if municipio_selecionado %} • {{ municipio_label }}{% endif %}
+            </span>
+        </div>
+    </div>
+
+    <!-- Seção de Gráficos em Tela Ampla (2 Colunas) -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+
+        <!-- Gráfico 1: Top 12 Causas Mais Frequentes -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#111111]">Causas Determinantes Mais Frequentes</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Principais fatores humanos e falhas operacionais registradas pela Polícia Rodoviária Federal.</p>
+            </div>
+            <div class="w-full min-h-[420px] flex items-center justify-center overflow-hidden">
+                {{ grafico_causas|safe }}
+            </div>
+        </div>
+
+        <!-- Gráfico 2: Top 10 Tipos de Acidente -->
+        <div class="liquid-card p-6 flex flex-col justify-between">
+            <div class="mb-4">
+                <h2 class="text-base font-bold text-[#111111]">Cinemática: Tipos de Colisão Mais Recorrentes</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Classificação do impacto (colisão traseira, saída de pista, frontal, transversal, tombamento).</p>
+            </div>
+            <div class="w-full min-h-[420px] flex items-center justify-center overflow-hidden">
+                {{ grafico_tipos|safe }}
+            </div>
+        </div>
+
+    </section>
+
+    <!-- Tabela Detalhada Causa vs. Letalidade -->
+    <section class="liquid-card p-6 sm:p-7">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-4 mb-4 border-b border-zinc-100 gap-3">
+            <div>
+                <h2 class="text-lg font-bold text-[#111111] tracking-tight">Causas Determinantes vs. Risco de Letalidade</h2>
+                <p class="text-xs text-zinc-500 mt-0.5">Relação direta entre volume de ocorrências e a probabilidade estatística de óbitos.</p>
+            </div>
+            <span class="text-xs text-[#111111] font-semibold bg-zinc-100 px-3 py-1 rounded-full border border-zinc-200">
+                Top 20 Causas Nacionais
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="liquid-table">
+                <thead>
+                    <tr>
+                        <th class="w-12">#</th>
+                        <th>Causa do Acidente</th>
+                        <th>Sinistros</th>
+                        <th>Óbitos</th>
+                        <th>Feridos Graves</th>
+                        <th>Taxa de Letalidade</th>
+                        <th>Nível de Risco</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for row in tabela_causas %}
+                    <tr>
+                        <td class="text-xs text-zinc-400 font-bold tabular-nums">{{ row.posicao }}</td>
+                        <td class="font-medium text-[#111111] text-sm">
+                            {{ row.causa }}
+                        </td>
+                        <td class="font-bold tabular-nums text-[#111111] text-sm">{{ row.sinistros }}</td>
+                        <td class="font-bold tabular-nums text-[#C8102E] text-sm">{{ row.mortos }}</td>
+                        <td class="tabular-nums text-zinc-700 font-medium text-sm">{{ row.feridos_graves }}</td>
+                        <td class="font-bold tabular-nums text-sm text-[#111111]">{{ row.letalidade }}</td>
+                        <td>
+                            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold {{ row.badge_class }}">
+                                {{ row.badge_texto }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center py-12 text-sm text-zinc-400">
+                            Nenhum registro de causa para este filtro.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+</div>
+{% endblock %}

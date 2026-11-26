@@ -1,0 +1,539 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Observatório de Sinistros Rodoviários — PRF 2026{% endblock %}</title>
+
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', 'sans-serif'],
+                    },
+                    colors: {
+                        pb: {
+                            black: '#111111',
+                            charcoal: '#27272A',
+                            red: '#C8102E',
+                            crimson: '#991B1B',
+                            soft: '#FEF2F2',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --app-font: 'Inter', -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", sans-serif;
+            --pb-black: #111111;
+            --pb-red: #C8102E;
+            --pb-red-dark: #991B1B;
+        }
+
+        /* 1. Fundo Branco Limpo Institucional */
+        body {
+            font-family: var(--app-font);
+            background-color: #FFFFFF;
+            color: #111111;
+            letter-spacing: -0.015em;
+        }
+
+        h1, h2, h3, h4, .font-heading {
+            letter-spacing: -0.025em;
+        }
+
+        .tabular-nums {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Faixa Bicolor da Bandeira da Paraíba (1/3 Preto, 2/3 Vermelho) */
+        .pb-flag-stripe {
+            height: 4px;
+            width: 100%;
+            background: linear-gradient(to right, #111111 0%, #111111 33.333%, #C8102E 33.333%, #C8102E 100%);
+        }
+
+        /* 2. Barra de Navegação Superior Temática (Fundo Branco + Preto & Vermelho PB) */
+        .liquid-nav {
+            position: sticky;
+            top: 0;
+            z-index: 50;
+            background: rgba(255, 255, 255, 0.96);
+            backdrop-filter: blur(18px) saturate(160%);
+            -webkit-backdrop-filter: blur(18px) saturate(160%);
+            border-bottom: 1px solid #E4E4E7;
+            box-shadow: 0 4px 20px rgba(17, 17, 17, 0.04);
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* 3. Cartões e Superfícies Elevadas sobre Fundo Branco */
+        .liquid-card {
+            background: #FFFFFF;
+            border: 1px solid #E4E4E7;
+            box-shadow: 0 6px 24px rgba(17, 17, 17, 0.045);
+            border-radius: 18px;
+            transition: all 0.28s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        .liquid-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px rgba(17, 17, 17, 0.08);
+            border-color: rgba(200, 16, 46, 0.35);
+        }
+
+        /* 4. Painéis Suspensos e Dropdowns */
+        .liquid-dropdown {
+            background: #FFFFFF;
+            border: 1px solid #E4E4E7;
+            box-shadow: 0 22px 54px -12px rgba(17, 17, 17, 0.18);
+            border-radius: 20px;
+        }
+
+        /* 5. Tabelas Temáticas */
+        .liquid-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .liquid-table th {
+            color: #52525B;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            padding: 13px 18px;
+            border-bottom: 2px solid #111111;
+            text-align: left;
+            background-color: #FAFAFA;
+        }
+
+        .liquid-table th:first-child {
+            border-top-left-radius: 10px;
+        }
+
+        .liquid-table th:last-child {
+            border-top-right-radius: 10px;
+        }
+
+        .liquid-table td {
+            padding: 14px 18px;
+            border-bottom: 1px solid #F4F4F5;
+            font-size: 13.5px;
+            color: #18181B;
+            transition: background-color 0.2s ease;
+        }
+
+        .liquid-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .liquid-table tr:hover td {
+            background-color: #FEF2F2;
+        }
+
+        /* Plotly graph wrapper */
+        .plotly-graph-div {
+            width: 100% !important;
+        }
+
+        /* Scrollbar fina elegante */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(17, 17, 17, 0.2);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(200, 16, 46, 0.45);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body class="min-h-screen flex flex-col justify-between bg-white antialiased selection:bg-red-100 selection:text-red-900">
+
+    <!-- ===================================================================== -->
+    <!-- 1. BARRA DE NAVEGAÇÃO SUPERIOR (BRASÃO PMPB + PRETO & VERMELHO PB)    -->
+    <!-- ===================================================================== -->
+    <header class="liquid-nav">
+        <div class="pb-flag-stripe" aria-hidden="true"></div>
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            
+            <!-- Linha 1: Marca + Brasão PMPB + Abas Multipáginas -->
+            <div class="h-16 flex items-center justify-between border-b border-zinc-200/80">
+                
+                <!-- Logo & Brand -->
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'dashboard:index' %}{{ query_string }}" class="flex items-center gap-2.5 group">
+                        <img src="{% static 'dashboard/img/brasao_pmpb.png' %}" alt="Brasão da Polícia Militar da Paraíba (PMPB)" class="h-11 w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-105">
+                        <span class="bg-[#111111] text-white font-black text-[11px] px-2 py-0.5 rounded-md tracking-wider shadow-sm border-b-2 border-[#C8102E]">PRF</span>
+                        <span class="text-sm font-bold tracking-tight text-[#111111] group-hover:text-[#C8102E] transition">
+                            Observatório Rodoviário
+                        </span>
+                    </a>
+                    <span class="text-xs text-zinc-300 hidden sm:inline">|</span>
+                    <span class="text-[11px] text-zinc-500 hidden sm:inline font-medium">Ano Oficial 2026</span>
+                </div>
+
+                <!-- Abas Multipáginas do Dashboard -->
+                <nav class="flex items-center gap-1 sm:gap-2">
+                    <a href="{% url 'dashboard:index' %}{{ query_string }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition {% if active_tab == 'visao_geral' %}bg-[#C8102E] text-white shadow-sm{% else %}text-zinc-700 hover:text-[#C8102E] hover:bg-red-50{% endif %}">
+                        Visão Geral
+                    </a>
+                    <a href="{% url 'dashboard:rodovias' %}{{ query_string }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition {% if active_tab == 'rodovias' %}bg-[#C8102E] text-white shadow-sm{% else %}text-zinc-700 hover:text-[#C8102E] hover:bg-red-50{% endif %}">
+                        Rodovias
+                    </a>
+                    <a href="{% url 'dashboard:causas' %}{{ query_string }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition {% if active_tab == 'causas' %}bg-[#C8102E] text-white shadow-sm{% else %}text-zinc-700 hover:text-[#C8102E] hover:bg-red-50{% endif %}">
+                        Causas & Fator Humano
+                    </a>
+                    <a href="{% url 'dashboard:temporal' %}{{ query_string }}" 
+                       class="px-3.5 py-1.5 rounded-full text-xs font-semibold transition {% if active_tab == 'temporal' %}bg-[#C8102E] text-white shadow-sm{% else %}text-zinc-700 hover:text-[#C8102E] hover:bg-red-50{% endif %}">
+                        Inteligência Temporal
+                    </a>
+                </nav>
+
+            </div>
+
+            <!-- Linha 2: Mega-Menus Suspensos no HOVER (Estados, Classificação, Rodovias) -->
+            <div class="py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+                
+                <div class="flex items-center flex-wrap gap-2">
+                    
+                    <!-- MENU 1: ESTADOS POR REGIÃO (HOVER) -->
+                    <div class="relative group">
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[#111111] font-medium shadow-sm hover:border-[#C8102E]/50 hover:bg-zinc-50 transition">
+                            <span class="text-zinc-500">Estado:</span>
+                            <span class="font-bold text-[#C8102E]">{{ uf_label }}</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <!-- Mega Menu Panel (Abre no hover sem clique) -->
+                        <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 absolute left-0 mt-1 z-50 liquid-dropdown p-5 w-[780px] max-w-[95vw]">
+                            
+                            <div class="flex items-center justify-between pb-3 mb-3 border-b border-zinc-100">
+                                <div>
+                                    <h4 class="text-xs font-bold uppercase tracking-wider text-[#111111]">Selecione um Estado por Região</h4>
+                                    <p class="text-[11px] text-zinc-500">Recorte geográfico aplicado a todas as telas</p>
+                                </div>
+                                <a href="{{ url_todos_estados }}" class="text-xs font-semibold px-3 py-1 rounded-full {% if not uf_selecionada %}bg-[#111111] text-white{% else %}bg-zinc-100 text-zinc-700 hover:bg-red-50 hover:text-[#C8102E]{% endif %} transition">
+                                    🇧🇷 Todo o Brasil
+                                </a>
+                            </div>
+
+                            <!-- 5 Colunas de Regiões -->
+                            <div class="grid grid-cols-5 gap-3">
+                                {% for regiao, estados in regioes_brasil.items %}
+                                <div class="space-y-1.5">
+                                    <h5 class="text-[10px] font-bold uppercase tracking-widest text-zinc-400 px-1">{{ regiao }}</h5>
+                                    <div class="flex flex-col gap-0.5">
+                                        {% for uf in estados %}
+                                        <a href="{{ uf.url }}" 
+                                           class="px-2 py-1.5 rounded-lg text-xs flex items-center justify-between transition {% if uf.ativa %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                                            <span><strong>{{ uf.sigla }}</strong> <span class="text-[11px] text-zinc-400">{{ uf.nome }}</span></span>
+                                            {% if uf.ativa %}<span class="text-[#C8102E] font-bold">✓</span>{% endif %}
+                                        </a>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- NOVO MENU 2: MUNICÍPIO PESQUISÁVEL (AO LADO DO FILTRO DE ESTADO) -->
+                    <div class="relative group" id="municipio-menu-dropdown">
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[#111111] font-medium shadow-sm hover:border-[#C8102E]/50 hover:bg-zinc-50 transition">
+                            <span class="text-zinc-500">Município:</span>
+                            <span class="font-bold text-[#C8102E] max-w-[150px] truncate" title="{{ municipio_label }}">{{ municipio_label }}</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 absolute left-0 mt-1 z-50 liquid-dropdown p-3 w-80">
+                            
+                            <!-- Campo de busca rápida com digitação -->
+                            <div class="pb-2 mb-2 border-b border-zinc-100">
+                                <div class="flex items-center justify-between text-[11px] font-semibold text-zinc-500 mb-2 px-1">
+                                    <span>
+                                        {% if uf_selecionada %}
+                                        Municípios em {{ uf_selecionada }} ({{ lista_municipios|length }})
+                                        {% else %}
+                                        Todos os Municípios ({{ lista_municipios|length }})
+                                        {% endif %}
+                                    </span>
+                                    {% if municipio_selecionado %}
+                                    <a href="{{ url_todos_municipios }}" class="text-[10px] text-[#C8102E] hover:underline font-bold">Limpar</a>
+                                    {% endif %}
+                                </div>
+                                <div class="relative">
+                                    <input type="text" id="municipio-search-input" placeholder="Digite o município... (ex: Curitiba)" 
+                                           class="w-full bg-zinc-100 border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#C8102E] placeholder:text-zinc-400"
+                                           autocomplete="off">
+                                    <svg class="w-3.5 h-3.5 text-zinc-400 absolute right-2.5 top-2.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+
+                            <!-- Lista com Scroll de Municípios -->
+                            <div class="max-h-60 overflow-y-auto space-y-0.5" id="municipio-list-container">
+                                <a href="{{ url_todos_municipios }}" 
+                                   class="mun-item px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition {% if not municipio_selecionado %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}"
+                                   data-mun="todos">
+                                    <span>Todos os Municípios</span>
+                                    {% if not municipio_selecionado %}<span>✓</span>{% endif %}
+                                </a>
+
+                                {% for m in lista_municipios %}
+                                <a href="{{ m.url }}" 
+                                   class="mun-item px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition {% if m.ativa %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}"
+                                   data-mun="{{ m.nome_raw|lower }}"
+                                   data-label="{{ m.label|lower }}">
+                                    <span class="font-medium truncate">{{ m.label }}</span>
+                                    {% if m.ativa %}<span class="text-[#C8102E] font-bold">✓</span>{% endif %}
+                                </a>
+                                {% endfor %}
+                            </div>
+
+                            <!-- Mensagem se nenhum município for encontrado -->
+                            <div id="mun-no-results" class="hidden py-4 text-center text-xs text-zinc-400">
+                                Nenhum município encontrado.
+                            </div>
+
+                        </div>
+                    </div>
+
+                    <!-- MENU 2: CLASSIFICAÇÃO DO ACIDENTE (HOVER) -->
+                    <div class="relative group">
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[#111111] font-medium shadow-sm hover:border-[#C8102E]/50 hover:bg-zinc-50 transition">
+                            <span class="text-zinc-500">Classificação:</span>
+                            <span class="font-bold text-[#C8102E]">
+                                {% if classificacao_selecionada %}{{ classificacao_selecionada }}{% else %}Todas{% endif %}
+                            </span>
+                            <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 absolute left-0 mt-1 z-50 liquid-dropdown p-3 w-64">
+                            <div class="space-y-1">
+                                <a href="{{ url_todas_classificacoes }}" 
+                                   class="px-3 py-2 rounded-xl text-xs flex items-center justify-between transition {% if not classificacao_selecionada %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                                    <span class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full bg-zinc-400"></span>
+                                        Todas as Classificações
+                                    </span>
+                                    {% if not classificacao_selecionada %}<span>✓</span>{% endif %}
+                                </a>
+
+                                {% for c in lista_classificacoes %}
+                                <a href="{{ c.url }}" 
+                                   class="px-3 py-2 rounded-xl text-xs flex items-center justify-between transition {% if c.ativa %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}">
+                                    <span class="flex items-center gap-2">
+                                        <span class="w-2 h-2 rounded-full {{ c.cor_dot }}"></span>
+                                        {{ c.nome }}
+                                    </span>
+                                    {% if c.ativa %}<span>✓</span>{% endif %}
+                                </a>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MENU 3: RODOVIAS INTELIGENTE E REATIVA (HOVER COM BUSCA RÁPIDA) -->
+                    <div class="relative group">
+                        <button type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-white border border-zinc-200 text-[#111111] font-medium shadow-sm hover:border-[#C8102E]/50 hover:bg-zinc-50 transition">
+                            <span class="text-zinc-500">Rodovia:</span>
+                            <span class="font-bold text-[#C8102E]">{{ br_label }}</span>
+                            <svg class="w-3.5 h-3.5 text-zinc-500 group-hover:rotate-180 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                            </svg>
+                        </button>
+
+                        <div class="invisible opacity-0 group-hover:visible group-hover:opacity-100 translate-y-2 group-hover:translate-y-0 transition-all duration-200 absolute left-0 mt-1 z-50 liquid-dropdown p-3 w-72">
+                            
+                            <!-- Campo de busca rápida -->
+                            <div class="pb-2 mb-2 border-b border-zinc-100">
+                                <div class="text-[11px] font-semibold text-zinc-500 mb-2 px-1">
+                                    {% if uf_selecionada %}
+                                    Rodovias em {{ uf_selecionada }} ({{ lista_brs|length }} BRs)
+                                    {% else %}
+                                    Top 25 Rodovias Nacionais
+                                    {% endif %}
+                                </div>
+                                <div class="relative">
+                                    <input type="text" id="br-search-input" placeholder="Buscar BR... (ex: 101)" 
+                                           class="w-full bg-zinc-100 border border-zinc-200 rounded-lg px-2.5 py-1.5 text-xs text-[#111111] focus:outline-none focus:ring-2 focus:ring-[#C8102E] placeholder:text-zinc-400">
+                                </div>
+                            </div>
+
+                            <!-- Lista com Scroll de BRs -->
+                            <div class="max-h-60 overflow-y-auto space-y-0.5" id="br-list-container">
+                                <a href="{{ url_todas_brs }}" 
+                                   class="br-item px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition {% if not br_selecionada %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}"
+                                   data-br="todas">
+                                    <span>Todas as Rodovias</span>
+                                    {% if not br_selecionada %}<span>✓</span>{% endif %}
+                                </a>
+
+                                {% for b in lista_brs %}
+                                <a href="{{ b.url }}" 
+                                   class="br-item px-3 py-1.5 rounded-lg text-xs flex items-center justify-between transition {% if b.ativa %}bg-red-50 text-[#C8102E] font-bold{% else %}text-zinc-700 hover:bg-zinc-100{% endif %}"
+                                   data-br="{{ b.codigo }}">
+                                    <span class="font-medium">{{ b.label }}</span>
+                                    {% if b.ativa %}<span class="text-[#C8102E] font-bold">✓</span>{% endif %}
+                                </a>
+                                {% endfor %}
+                            </div>
+
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Botão de Limpar Filtros Ativos -->
+                {% if tem_filtro_ativo %}
+                <div class="flex items-center gap-2">
+                    <span class="text-[11px] text-zinc-500 font-medium">Recorte ativo</span>
+                    <a href="{{ url_limpar_tudo }}" 
+                       class="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-red-50 text-[#C8102E] hover:bg-red-100 font-semibold text-xs border border-red-200 shadow-sm transition"
+                       title="Limpar todos os filtros">
+                        <span>Limpar Filtros</span>
+                        <span>×</span>
+                    </a>
+                </div>
+                {% endif %}
+
+            </div>
+
+        </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- 2. CONTEÚDO PRINCIPAL DA PÁGINA                                       -->
+    <!-- ===================================================================== -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full flex-1 bg-white">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- 3. RODAPÉ INSTITUCIONAL (FUNDO BRANCO + BRASÃO PMPB)                  -->
+    <!-- ===================================================================== -->
+    <footer class="border-t-2 border-[#111111] bg-white py-8 text-xs text-zinc-600">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <img src="{% static 'dashboard/img/brasao_pmpb.png' %}" alt="Brasão da PMPB" class="h-10 w-auto object-contain shrink-0">
+                <div>
+                    <p class="font-bold text-[#111111]">Observatório de Sinistros Rodoviários — PRF 2026</p>
+                    <p class="text-[11px] text-zinc-500 mt-0.5">Interface Liquid Glass inspirada em visionOS / macOS desenvolvida com Django, Pandas e Plotly.</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4 text-[11px]">
+                <span class="text-zinc-600">Fonte: Portal Brasileiro de Dados Abertos / PRF</span>
+                <span class="text-zinc-300">•</span>
+                <span class="inline-flex items-center gap-1.5 text-[#C8102E] font-semibold">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#C8102E]"></span>
+                    Atualização em tempo real
+                </span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Script para busca rápida instantânea de BRs e Municípios dentro dos menus suspensos -->
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. Busca rápida de BRs
+            const searchInput = document.getElementById('br-search-input');
+            const listContainer = document.getElementById('br-list-container');
+            if (searchInput && listContainer) {
+                searchInput.addEventListener('input', function(e) {
+                    const term = e.target.value.toLowerCase().trim();
+                    const items = listContainer.querySelectorAll('.br-item');
+                    items.forEach(function(item) {
+                        const text = item.textContent.toLowerCase();
+                        const brCode = item.getAttribute('data-br') || '';
+                        if (text.includes(term) || brCode.includes(term)) {
+                            item.style.display = 'flex';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                });
+            }
+
+            // 2. Busca rápida e inteligente de Municípios (com digitação e suporte a acentos)
+            const munSearchInput = document.getElementById('municipio-search-input');
+            const munListContainer = document.getElementById('municipio-list-container');
+            const munNoResults = document.getElementById('mun-no-results');
+            if (munSearchInput && munListContainer) {
+                munSearchInput.addEventListener('input', function(e) {
+                    const term = e.target.value.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+                    const items = munListContainer.querySelectorAll('.mun-item');
+                    let visibleCount = 0;
+                    items.forEach(function(item) {
+                        if (item.getAttribute('data-mun') === 'todos' && term.length > 0) {
+                            item.style.display = 'none';
+                            return;
+                        }
+                        const munCode = (item.getAttribute('data-mun') || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        const munLabel = (item.getAttribute('data-label') || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                        if (munCode.includes(term) || munLabel.includes(term)) {
+                            item.style.display = 'flex';
+                            visibleCount++;
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    });
+                    if (munNoResults) {
+                        munNoResults.style.display = (visibleCount === 0 && term.length > 0) ? 'block' : 'none';
+                    }
+                });
+
+                // Atalho de teclado: ao apertar Enter, seleciona o primeiro município correspondente
+                munSearchInput.addEventListener('keydown', function(e) {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        const firstVisible = Array.from(munListContainer.querySelectorAll('.mun-item')).find(el => el.style.display !== 'none');
+                        if (firstVisible) {
+                            window.location.href = firstVisible.getAttribute('href');
+                        }
+                    }
+                });
+
+                // Auto-focar no campo de digitação ao passar o cursor pelo menu
+                const munDropdown = document.getElementById('municipio-menu-dropdown');
+                if (munDropdown) {
+                    munDropdown.addEventListener('mouseenter', function() {
+                        setTimeout(() => munSearchInput.focus(), 120);
+                    });
+                }
+            }
+        });
+    </script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>
